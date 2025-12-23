@@ -1,0 +1,70 @@
+"""
+Packet Sniffer Tool (Educational Purpose Only)
+
+This program captures and analyzes network packets to display
+basic information such as source IP, destination IP, protocol,
+and a small payload preview.
+
+Author: Arib Hussain
+Internship: Prodigy Infotech - Cybersecurity
+"""
+
+from scapy.all import sniff, IP, TCP, UDP, ICMP
+from datetime import datetime
+
+
+def get_protocol(packet):
+    """Identify protocol type."""
+    if TCP in packet:
+        return "TCP"
+    elif UDP in packet:
+        return "UDP"
+    elif ICMP in packet:
+        return "ICMP"
+    else:
+        return "OTHER"
+
+
+def extract_payload(packet):
+    """Safely extract a short payload preview."""
+    try:
+        payload = bytes(packet.payload)
+        return payload[:20] if payload else b"None"
+    except Exception:
+        return b"Unavailable"
+
+
+def process_packet(packet):
+    """Process and display packet details."""
+    if IP not in packet:
+        return
+
+    timestamp = datetime.now().strftime("%H:%M:%S")
+    src_ip = packet[IP].src
+    dst_ip = packet[IP].dst
+    protocol = get_protocol(packet)
+    length = len(packet)
+    payload_preview = extract_payload(packet)
+
+    print("-" * 60)
+    print(f"Time        : {timestamp}")
+    print(f"Source IP   : {src_ip}")
+    print(f"Destination : {dst_ip}")
+    print(f"Protocol    : {protocol}")
+    print(f"Packet Size : {length} bytes")
+    print(f"Payload     : {payload_preview}")
+    print("-" * 60)
+
+
+def start_sniffing():
+    """Start packet sniffing."""
+    print("\n=== Packet Sniffer Started ===")
+    print("Press CTRL + C to stop\n")
+    sniff(prn=process_packet, store=False)
+
+
+if __name__ == "__main__":
+    try:
+        start_sniffing()
+    except KeyboardInterrupt:
+        print("\nPacket sniffing stopped.")
